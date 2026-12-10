@@ -17,4 +17,4 @@ Open `index.html` in a browser. No build step, package install, or external libr
 
 The workflow in `.github/workflows/pages.yml` publishes the contents of the repository to GitHub Pages after each push to `main`. In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**. The first deployment creates the site; later commits to `main` publish automatically.
 
-For a repository named `kreuzblick` under `OWNER`, the site URL is `https://OWNER.github.io/kreuzblick/`.
+Live game: <https://legitwelto.github.io/cross-view-game/>.
