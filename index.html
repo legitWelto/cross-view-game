@@ -67,7 +67,7 @@
     .dot.c4 { fill: #8b56b1; }
     .dot.c5 { fill: #d34d86; }
     .sweep { transform-box: view-box; transform-origin: 160px 160px; animation: turn 6.8s linear infinite; pointer-events: none; }
-    .sweep-path { fill: #171d19; fill-opacity: .96; }
+    .sweep-path { fill: #111512; fill-opacity: 1; }
     .selection-ring { fill: #40b57d; fill-opacity: .18; stroke: #fff; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
     .target-halo { fill: none; stroke: #111512; stroke-width: 2; vector-effect: non-scaling-stroke; }
     .target-core { fill: none; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
@@ -396,9 +396,8 @@
       <h2 id="help-title">How to play</h2>
       <ol>
         <li>Choose a mode, then start. The two fields are identical except that one dot has no twin. A moving mask sweeps over both fields.</li>
-        <li>Find the unmatched dot and press <strong>I spotted it</strong>. The pattern will hide.</li>
-        <li>Tap either field to place the capture circle over the dot’s location. The same circle appears on both fields.</li>
-        <li>Submit the circle. If it misses, the dots return and you can look again. You have three tries.</li>
+        <li>Compare the fields, then tap either one where you saw the unmatched dot. The pattern hides and the capture circle appears in the same place on both fields.</li>
+        <li>Press <strong>Submit guess</strong>. If it misses, the dots return so you can look again. You have three tries.</li>
       </ol>
       <p>Practice starts with a wider capture circle; Dense starts tighter. Each successful round narrows it with your streak, down to a minimum size.</p>
     </section>
@@ -509,7 +508,7 @@
         const group = svg('g', { class: 'sweep', 'clip-path': 'url(#' + board.id + '-clip)' });
         group.append(svg('path', {
           class: 'sweep-path',
-          d: 'M 160 160 L 160 15 A 145 145 0 1 1 15 160 Z'
+          d: 'M 160 160 L 160 15 A 145 145 0 1 1 67 49 Z'
         }));
         board.append(group);
       }
@@ -583,14 +582,14 @@
         precisionChip.textContent = 'Capture radius · ' + radiusPercent(state.roundRadius) + '%';
 
         secondaryAction.hidden = state.phase !== 'select';
-        mainAction.disabled = state.phase === 'select' && !state.selection;
+        mainAction.disabled = state.phase === 'search' || (state.phase === 'select' && !state.selection);
 
         if (state.phase === 'ready') {
           mainAction.textContent = 'Start game';
         } else if (state.phase === 'search') {
-          mainAction.textContent = 'I spotted it';
+          mainAction.textContent = 'Tap a field';
         } else if (state.phase === 'select') {
-          mainAction.textContent = 'Submit circle';
+          mainAction.textContent = 'Submit guess';
         } else if (finished) {
           mainAction.textContent = 'New game';
         }
@@ -609,21 +608,14 @@
         state.selection = null;
         state.roundRadius = radiusFor(state.level, state.streak);
         state.phase = 'search';
-        setStatus('Find the dot with no twin. The moving mask covers most of each field.');
-        render();
-      }
-
-      function lockPattern() {
-        state.selection = null;
-        state.phase = 'select';
-        setStatus('Pattern locked. Tap either field to place the capture circle.');
+        setStatus('Tap either field where you saw the unmatched dot.');
         render();
       }
 
       function showDotsAgain() {
         state.selection = null;
         state.phase = 'search';
-        setStatus('Pattern back. Look again, then lock it when you are ready.');
+        setStatus('Pattern back. Tap either field to place your guess.');
         render();
       }
 
@@ -652,7 +644,7 @@
       }
 
       function pickLocation(event, board) {
-        if (state.phase !== 'select') return;
+        if (state.phase !== 'search' && state.phase !== 'select') return;
         event.preventDefault();
         const matrix = board.getScreenCTM();
         if (!matrix) return;
@@ -666,8 +658,9 @@
           return;
         }
         state.selection = { x: local.x, y: local.y };
+        state.phase = 'select';
         render();
-        setStatus('Circle placed on both fields. Submit it or show the dots again.');
+        setStatus('Circle placed on both fields. Submit your guess or show the dots again.');
       }
 
       boards.forEach((board) => {
@@ -687,7 +680,6 @@
 
       mainAction.addEventListener('click', () => {
         if (state.phase === 'ready' || state.phase === 'won' || state.phase === 'lost') startRound();
-        else if (state.phase === 'search') lockPattern();
         else if (state.phase === 'select') submitGuess();
       });
       secondaryAction.addEventListener('click', showDotsAgain);
