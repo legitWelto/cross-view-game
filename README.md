@@ -1,17 +1,19 @@
 # Kreuzblick
 
-Kreuzblick is a small visual memory game. Compare two nearly identical dot fields, find the single unmatched dot, lock the pattern, then recall its ring and numbered slice.
+Kreuzblick is a visual search and spatial recall game. Compare two nearly identical dot fields, find the one dot with no twin, then remember where it was well enough to circle it.
 
 ## Play
 
 Open `index.html` in a browser. No build step, package install, or external library is needed.
 
-- **Practice:** 140 dots
-- **Classic:** 360 dots
-- **Dense:** 760 dots
-- Ring **A** is inner, **B** is middle, and **C** is outer.
-- Slice **12** is at the top; slice numbers increase clockwise.
-- You get three guesses. A correct answer builds your streak; using all guesses reveals the answer.
+- **Practice:** 140 dots and a wide capture circle
+- **Classic:** 360 dots and a medium capture circle
+- **Dense:** 760 dots and a small capture circle
+- A moving mask sweeps over both fields while you search.
+- Press **I spotted it** to hide the pattern, then tap either field to place a circle. The same position is checked on both fields.
+- Press **Submit circle** to check your placement. A miss brings the dots back so you can look again; you get three attempts per round.
+- Correct answers build a streak. The capture circle shrinks with each success, down to a minimum size.
+- On phones, rotate to landscape. Both fields and the floating controls fit in one screen.
 
 ## Publish with GitHub Pages
 
