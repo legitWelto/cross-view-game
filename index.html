@@ -194,6 +194,7 @@
       backdrop-filter: blur(12px);
       pointer-events: none;
     }
+    .status:empty { display: none; }
     .status[data-tone="success"] { color: #b8f1d0; border-color: rgb(97 213 154 / 50%); }
     .status[data-tone="error"] { color: #ffc0b8; border-color: rgb(255 120 107 / 45%); }
     .precision-chip { position: fixed; z-index: 4; top: 103px; left: 50%; transform: translateX(-50%); }
@@ -440,6 +441,7 @@
       const helpBackdrop = document.querySelector('#help-backdrop');
       const helpButton = document.querySelector('#help-button');
       const closeHelp = document.querySelector('#close-help');
+      let statusTimer;
 
       function svg(name, attrs = {}) {
         const node = document.createElementNS(NS, name);
@@ -457,8 +459,15 @@
       }
 
       function setStatus(message, tone = '') {
+        window.clearTimeout(statusTimer);
         status.textContent = message;
         status.dataset.tone = tone;
+        if (message) {
+          statusTimer = window.setTimeout(() => {
+            status.textContent = '';
+            status.dataset.tone = '';
+          }, 2000);
+        }
       }
 
       function makeDots(count) {
@@ -701,6 +710,7 @@
         if (event.key === 'Escape' && !helpBackdrop.hidden) dismissHelp();
       });
 
+      setStatus(status.textContent);
       render();
     })();
   </script>
