@@ -17,6 +17,8 @@
       --red: #ff786b;
       --field: #f8f7f1;
       --field-edge: #bec2b8;
+      --visible-height: 100dvh;
+      --visible-top: 0px;
     }
     * { box-sizing: border-box; }
     html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
@@ -30,7 +32,7 @@
       -webkit-user-select: none;
     }
     button { font: inherit; }
-    .app { position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; background: #111512; }
+    .app { position: fixed; top: var(--visible-top); right: 0; left: 0; width: 100vw; height: var(--visible-height); overflow: hidden; background: #111512; }
     .stage {
       position: absolute;
       inset: 0;
@@ -86,7 +88,7 @@
       pointer-events: none;
     }
     .hud {
-      position: fixed;
+      position: absolute;
       z-index: 5;
       top: max(12px, env(safe-area-inset-top));
       right: max(14px, env(safe-area-inset-right));
@@ -176,7 +178,7 @@
     }
     .help-button:hover { border-color: var(--green); color: var(--green); }
     .status {
-      position: fixed;
+      position: absolute;
       z-index: 4;
       top: 62px;
       left: 50%;
@@ -197,9 +199,9 @@
     .status:empty { display: none; }
     .status[data-tone="success"] { color: #b8f1d0; border-color: rgb(97 213 154 / 50%); }
     .status[data-tone="error"] { color: #ffc0b8; border-color: rgb(255 120 107 / 45%); }
-    .precision-chip { position: fixed; z-index: 4; top: 103px; left: 50%; transform: translateX(-50%); }
+    .precision-chip { position: absolute; z-index: 4; top: 103px; left: 50%; transform: translateX(-50%); }
     .bottom-dock {
-      position: fixed;
+      position: absolute;
       z-index: 6;
       right: max(12px, env(safe-area-inset-right));
       bottom: max(12px, env(safe-area-inset-bottom));
@@ -319,7 +321,9 @@
       .orientation-prompt p { max-width: 300px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
     }
     @media (max-width: 700px) and (orientation: landscape) {
+      .stage { inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
       .field-tag { top: 7px; left: 9px; font-size: 8px; }
+      .board { width: 94%; height: 94%; }
       .hud { top: max(5px, env(safe-area-inset-top)); right: max(7px, env(safe-area-inset-right)); left: max(7px, env(safe-area-inset-left)); gap: 5px; }
       .brand { min-height: 28px; padding: 0 8px; gap: 5px; font-size: 9px; }
       .brand-mark { width: 16px; height: 16px; font-size: 9px; }
@@ -340,6 +344,28 @@
       .help-card h2 { font-size: 20px; }
       .help-card p, .help-card li { font-size: 12px; }
     }
+    .hud, .status, .precision-chip, .field-tag, .bottom-dock {
+      transition: opacity .18s ease, visibility .18s ease;
+    }
+    .app[data-phase="search"] .hud,
+    .app[data-phase="search"] .status,
+    .app[data-phase="search"] .precision-chip,
+    .app[data-phase="search"] .field-tag,
+    .app[data-phase="search"] .bottom-dock,
+    .app[data-phase="select"] .hud,
+    .app[data-phase="select"] .status,
+    .app[data-phase="select"] .precision-chip,
+    .app[data-phase="select"] .field-tag {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .app[data-phase="select"] .bottom-dock { opacity: 1; visibility: visible; pointer-events: auto; }
+    .app[data-phase="search"] .hud,
+    .app[data-phase="search"] .status,
+    .app[data-phase="search"] .precision-chip,
+    .app[data-phase="search"] .field-tag,
+    .app[data-phase="search"] .bottom-dock { transition: none; }
     @media (min-width: 901px) {
       .stage { padding: 0 2vw; }
       .field-tag { top: 19px; left: 25px; }
@@ -427,10 +453,12 @@
         missingSide: 0,
         selection: null,
         roundRadius: LEVELS.classic.radius * RADIUS,
+        sweepStartedAt: 0,
         attempts: 0,
         streak: 0
       };
 
+      const app = document.querySelector('.app');
       const boards = [document.querySelector('#board-one'), document.querySelector('#board-two')];
       const status = document.querySelector('#status');
       const mainAction = document.querySelector('#main-action');
@@ -442,6 +470,19 @@
       const helpButton = document.querySelector('#help-button');
       const closeHelp = document.querySelector('#close-help');
       let statusTimer;
+
+      function syncVisualViewport() {
+        const viewport = window.visualViewport;
+        document.documentElement.style.setProperty('--visible-height', (viewport ? viewport.height : window.innerHeight) + 'px');
+        document.documentElement.style.setProperty('--visible-top', (viewport ? viewport.offsetTop : 0) + 'px');
+      }
+
+      syncVisualViewport();
+      window.addEventListener('resize', syncVisualViewport, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncVisualViewport, { passive: true });
+        window.visualViewport.addEventListener('scroll', syncVisualViewport, { passive: true });
+      }
 
       function svg(name, attrs = {}) {
         const node = document.createElementNS(NS, name);
@@ -513,8 +554,9 @@
         board.append(group);
       }
 
-      function appendSweep(board) {
+      function appendSweep(board, animationDelay) {
         const group = svg('g', { class: 'sweep', 'clip-path': 'url(#' + board.id + '-clip)' });
+        group.style.animationDelay = animationDelay;
         group.append(svg('path', {
           class: 'sweep-path',
           d: 'M 160 160 L 160 15 A 145 145 0 1 1 67 49 Z'
@@ -551,7 +593,7 @@
         board.append(svg('line', { class: 'result-cross', x1: x, y1: y - 3.5, x2: x, y2: y + 3.5 }));
       }
 
-      function renderBoard(board, side) {
+      function renderBoard(board, side, animationDelay) {
         board.replaceChildren();
         const title = svg('title');
         title.textContent = side === 0
@@ -562,14 +604,14 @@
 
         if (state.phase === 'search' || state.phase === 'won' || state.phase === 'lost') {
           appendDots(board, side);
-          if (state.phase === 'search') appendSweep(board);
+          if (state.phase === 'search') appendSweep(board, animationDelay);
           if (state.phase === 'won' || state.phase === 'lost') {
             if (state.selection) appendSelection(board);
             appendAnswer(board);
           }
         } else if (state.phase === 'select') {
           appendLockedCover(board);
-          appendSweep(board);
+          appendSweep(board, animationDelay);
           appendSelection(board);
         } else {
           const label = svg('text', { class: 'svg-label', x: CENTER, y: CENTER });
@@ -579,13 +621,15 @@
       }
 
       function renderBoards() {
-        renderBoard(boards[0], 0);
-        renderBoard(boards[1], 1);
+        const animationDelay = '-' + ((performance.now() - state.sweepStartedAt) / 1000) + 's';
+        renderBoard(boards[0], 0, animationDelay);
+        renderBoard(boards[1], 1, animationDelay);
       }
 
       function updateControls() {
         const active = state.phase === 'search' || state.phase === 'select';
         const finished = state.phase === 'won' || state.phase === 'lost';
+        app.dataset.phase = state.phase;
         levelPicker.hidden = active;
         streakDisplay.textContent = String(state.streak);
         precisionChip.textContent = 'Capture radius · ' + radiusPercent(state.roundRadius) + '%';
@@ -616,6 +660,7 @@
         state.attempts = 0;
         state.selection = null;
         state.roundRadius = radiusFor(state.level, state.streak);
+        state.sweepStartedAt = performance.now();
         state.phase = 'search';
         setStatus('Tap either field where you saw the unmatched dot.');
         render();

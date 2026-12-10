@@ -13,7 +13,7 @@ Open `index.html` in a browser. No build step, package install, or external libr
 - Tap either field where you saw the unmatched dot. The pattern hides and a capture circle appears in the same place on both fields.
 - Press **Submit guess** to check your placement. A miss brings the dots back so you can look again; you get three attempts per round.
 - Correct answers build a streak. The capture circle shrinks with each success, down to a minimum size.
-- On phones, rotate to landscape. Both fields and the floating controls fit in one screen.
+- On phones, rotate to landscape. The circles scale to the browser’s visible area, including its bars; controls hide during the search and return after you place a guess.
 
 ## Publish with GitHub Pages
 
