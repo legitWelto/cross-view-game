@@ -240,14 +240,6 @@
     }
     .action-button.secondary:hover { background: rgb(255 255 255 / 9%); }
     .action-button[hidden] { display: none; }
-    .center-new-game {
-      position: absolute;
-      z-index: 8;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-    }
-    .center-new-game:hover:not(:disabled) { transform: translate(-50%, -50%) translateY(-1px); }
     button:focus-visible { outline: 3px solid #76e6a8; outline-offset: 3px; }
     .orientation-prompt { display: none; }
 
@@ -355,8 +347,4 @@
       .field-tag { top: 19px; left: 25px; }
       .field + .field { border-left-color: rgb(255 255 255 / 13%); }
       .bottom-dock { bottom: 20px; }
-    }
-    .app.is-finished .bottom-dock { top: auto; bottom: 20px; transform: none; }
-    @media (orientation: landscape) and (pointer: coarse) {
-      .app.is-finished .bottom-dock { bottom: max(16px, 15vh, env(safe-area-inset-bottom)); }
     }
