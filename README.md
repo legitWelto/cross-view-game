@@ -15,6 +15,12 @@ Open `index.html` in a browser. No build step, package install, or external libr
 - Correct answers build a streak. The capture circle shrinks with each success, down to a minimum size.
 - On phones, rotate to landscape. The circles scale to the browser’s visible area, including its bars; controls hide during the search and return after you place a guess.
 
+## Project files
+
+- `index.html` contains the page structure and game controls.
+- `styles.css` contains the layout, responsive sizing, and visual styles.
+- `game.js` contains round state, drawing, and input handling.
+
 ## Publish with GitHub Pages
 
 The workflow in `.github/workflows/pages.yml` publishes the contents of the repository to GitHub Pages after each push to `main`. In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**. The first deployment creates the site; later commits to `main` publish automatically.
