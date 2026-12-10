@@ -325,7 +325,7 @@
       .help-button { width: 29px; height: 29px; font-size: 15px; }
       .status { top: 36px; width: min(490px, calc(100% - 18px)); min-height: 25px; padding: 4px 10px; font-size: 10px; }
       .precision-chip { top: 65px; }
-      .bottom-dock { right: 7px; bottom: max(5px, env(safe-area-inset-bottom)); left: 7px; }
+      .bottom-dock { right: 7px; bottom: max(16px, 15vh, env(safe-area-inset-bottom)); left: 7px; }
       .dock-surface { gap: 5px; padding: 4px; border-radius: 12px; }
       .action-button { min-width: min(174px, 38vw); min-height: 39px; padding: 0 13px; font-size: 12px; }
       .action-button.secondary { min-width: 104px; }
