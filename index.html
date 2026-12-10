@@ -344,28 +344,15 @@
       .help-card h2 { font-size: 20px; }
       .help-card p, .help-card li { font-size: 12px; }
     }
-    .hud, .status, .precision-chip, .field-tag, .bottom-dock {
-      transition: opacity .18s ease, visibility .18s ease;
-    }
-    .app[data-phase="search"] .hud,
-    .app[data-phase="search"] .status,
-    .app[data-phase="search"] .precision-chip,
-    .app[data-phase="search"] .field-tag,
-    .app[data-phase="search"] .bottom-dock,
-    .app[data-phase="select"] .hud,
-    .app[data-phase="select"] .status,
-    .app[data-phase="select"] .precision-chip,
-    .app[data-phase="select"] .field-tag {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    .app[data-phase="select"] .bottom-dock { opacity: 1; visibility: visible; pointer-events: auto; }
-    .app[data-phase="search"] .hud,
-    .app[data-phase="search"] .status,
-    .app[data-phase="search"] .precision-chip,
-    .app[data-phase="search"] .field-tag,
-    .app[data-phase="search"] .bottom-dock { transition: none; }
+    .app.is-searching .hud,
+    .app.is-searching .status,
+    .app.is-searching .precision-chip,
+    .app.is-searching .field-tag,
+    .app.is-searching .bottom-dock,
+    .app.is-selecting .hud,
+    .app.is-selecting .status,
+    .app.is-selecting .precision-chip,
+    .app.is-selecting .field-tag { display: none !important; }
     @media (min-width: 901px) {
       .stage { padding: 0 2vw; }
       .field-tag { top: 19px; left: 25px; }
@@ -630,6 +617,8 @@
         const active = state.phase === 'search' || state.phase === 'select';
         const finished = state.phase === 'won' || state.phase === 'lost';
         app.dataset.phase = state.phase;
+        app.classList.toggle('is-searching', state.phase === 'search');
+        app.classList.toggle('is-selecting', state.phase === 'select');
         levelPicker.hidden = active;
         streakDisplay.textContent = String(state.streak);
         precisionChip.textContent = 'Capture radius · ' + radiusPercent(state.roundRadius) + '%';
