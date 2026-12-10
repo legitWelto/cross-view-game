@@ -29,6 +29,7 @@
       const boards = [document.querySelector('#board-one'), document.querySelector('#board-two')];
       const status = document.querySelector('#status');
       const mainAction = document.querySelector('#main-action');
+      const centerNewGame = document.querySelector('#center-new-game');
       const secondaryAction = document.querySelector('#secondary-action');
       const levelPicker = document.querySelector('#level-picker');
       const precisionChip = document.querySelector('#precision-chip');
@@ -147,13 +148,8 @@
         board.append(svg('line', { class: 'result-cross', x1: x, y1: y - 3.5, x2: x, y2: y + 3.5 }));
       }
 
-      function renderBoard(board, side, animationDelay) {
+      function renderBoard(board, animationDelay) {
         board.replaceChildren();
-        const title = svg('title');
-        title.textContent = side === 0
-          ? 'Field one. Compare it with field two to find the unmatched dot.'
-          : 'Field two. The same capture location works on either field.';
-        board.append(title);
         addStaticField(board);
 
         if (state.phase === 'search' || state.phase === 'won' || state.phase === 'lost') {
@@ -176,8 +172,8 @@
 
       function renderBoards() {
         const animationDelay = '-' + ((performance.now() - state.sweepStartedAt) / 1000) + 's';
-        renderBoard(boards[0], 0, animationDelay);
-        renderBoard(boards[1], 1, animationDelay);
+        renderBoard(boards[0], animationDelay);
+        renderBoard(boards[1], animationDelay);
       }
 
       function updateControls() {
@@ -186,6 +182,8 @@
         app.dataset.phase = state.phase;
         app.classList.toggle('is-searching', state.phase === 'search');
         app.classList.toggle('is-selecting', state.phase === 'select');
+        app.classList.toggle('is-finished', finished);
+        centerNewGame.hidden = !finished;
         levelPicker.hidden = active;
         streakDisplay.textContent = String(state.streak);
         precisionChip.textContent = 'Capture radius · ' + radiusPercent(state.roundRadius) + '%';
@@ -292,6 +290,7 @@
         if (state.phase === 'ready' || state.phase === 'won' || state.phase === 'lost') startRound();
         else if (state.phase === 'select') submitGuess();
       });
+      centerNewGame.addEventListener('click', startRound);
       secondaryAction.addEventListener('click', showDotsAgain);
 
       function openHelp() {
@@ -308,6 +307,11 @@
         if (event.target === helpBackdrop) dismissHelp();
       });
       document.addEventListener('keydown', (event) => {
+        if (event.code === 'Space' && state.phase === 'select' && state.selection) {
+          event.preventDefault();
+          if (!event.repeat) submitGuess();
+          return;
+        }
         if (event.key === 'Escape' && !helpBackdrop.hidden) dismissHelp();
       });
 
