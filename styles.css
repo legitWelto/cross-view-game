@@ -46,8 +46,8 @@
       overflow: visible;
       touch-action: none;
       outline: none;
+      cursor: pointer;
     }
-    .board:focus-visible { outline: 2px solid var(--green); outline-offset: -6px; }
     .disk { fill: var(--field); stroke: var(--field-edge); stroke-width: 1.2; }
     .guide { fill: none; stroke: #dedfd8; stroke-width: .8; }
     .dot { stroke: #fffefa; stroke-width: .38; }
@@ -63,7 +63,6 @@
     .target-halo { fill: none; stroke: #111512; stroke-width: 2; vector-effect: non-scaling-stroke; }
     .target-core { fill: none; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
     .result-cross { stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-    .cover { fill: #f8f7f1; }
     .svg-label { fill: #59615b; font: 800 7px ui-sans-serif, system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; letter-spacing: .12em; }
     .field-tag {
       position: absolute;
@@ -189,58 +188,8 @@
     .status[data-tone="success"] { color: #b8f1d0; border-color: rgb(97 213 154 / 50%); }
     .status[data-tone="error"] { color: #ffc0b8; border-color: rgb(255 120 107 / 45%); }
     .precision-chip { position: absolute; z-index: 4; top: 103px; left: 50%; transform: translateX(-50%); }
-    .bottom-dock {
-      position: absolute;
-      z-index: 6;
-      right: max(12px, env(safe-area-inset-right));
-      bottom: max(12px, env(safe-area-inset-bottom));
-      left: max(12px, env(safe-area-inset-left));
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 9px;
-      pointer-events: none;
-    }
-    .dock-surface {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: max-content;
-      max-width: 100%;
-      padding: 7px;
-      border: 1px solid rgb(255 255 255 / 19%);
-      border-radius: 16px;
-      background: rgb(18 23 19 / 88%);
-      box-shadow: 0 10px 38px rgb(0 0 0 / 28%);
-      backdrop-filter: blur(16px);
-      pointer-events: auto;
-    }
-    .action-button {
-      min-width: 178px;
-      min-height: 48px;
-      padding: 0 20px;
-      border: 1px solid transparent;
-      border-radius: 11px;
-      background: #e5f5eb;
-      color: #173c29;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 820;
-      letter-spacing: .01em;
-      transition: transform .15s ease, background-color .15s ease, opacity .15s ease;
-    }
-    .action-button:hover:not(:disabled) { transform: translateY(-1px); background: #fff; }
-    .action-button:disabled { opacity: .45; cursor: not-allowed; }
-    .action-button.secondary {
-      min-width: 126px;
-      border-color: rgb(255 255 255 / 19%);
-      background: transparent;
-      color: #f3f5ef;
-    }
-    .action-button.secondary:hover { background: rgb(255 255 255 / 9%); }
-    .action-button[hidden] { display: none; }
     button:focus-visible { outline: 3px solid #76e6a8; outline-offset: 3px; }
+    .board:focus-visible { outline: 3px solid #76e6a8; outline-offset: -6px; }
     .orientation-prompt { display: none; }
 
     .help-backdrop {
@@ -325,26 +274,17 @@
       .help-button { width: 29px; height: 29px; font-size: 15px; }
       .status { top: 36px; width: min(490px, calc(100% - 18px)); min-height: 25px; padding: 4px 10px; font-size: 10px; }
       .precision-chip { top: 65px; }
-      .bottom-dock { top: 50%; right: 7px; bottom: auto; left: 7px; transform: translateY(-50%); }
-      .dock-surface { gap: 5px; padding: 4px; border-radius: 12px; }
-      .action-button { min-width: min(174px, 38vw); min-height: 39px; padding: 0 13px; font-size: 12px; }
-      .action-button.secondary { min-width: 104px; }
       .help-card { max-height: 88vh; padding: 20px; }
       .help-card h2 { font-size: 20px; }
       .help-card p, .help-card li { font-size: 12px; }
     }
     .app.is-searching .hud,
-    .app.is-searching .status,
     .app.is-searching .precision-chip,
-    .app.is-searching .field-tag,
-    .app.is-searching .bottom-dock,
-    .app.is-selecting .hud,
-    .app.is-selecting .status,
-    .app.is-selecting .precision-chip,
-    .app.is-selecting .field-tag { display: none !important; }
+    .app.is-searching .field-tag { display: none !important; }
+    .app.is-searching .status { display: none; }
+    .app.is-searching .status[data-tone="error"] { display: block; }
     @media (min-width: 901px) {
       .stage { padding: 0 2vw; }
       .field-tag { top: 19px; left: 25px; }
       .field + .field { border-left-color: rgb(255 255 255 / 13%); }
-      .bottom-dock { bottom: 20px; }
     }

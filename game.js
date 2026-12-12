@@ -28,8 +28,6 @@
       const app = document.querySelector('.app');
       const boards = [document.querySelector('#board-one'), document.querySelector('#board-two')];
       const status = document.querySelector('#status');
-      const mainAction = document.querySelector('#main-action');
-      const secondaryAction = document.querySelector('#secondary-action');
       const levelPicker = document.querySelector('#level-picker');
       const precisionChip = document.querySelector('#precision-chip');
       const streakDisplay = document.querySelector('#streak');
@@ -53,15 +51,15 @@
         return Math.max(1, Math.round((radius / RADIUS) * 100));
       }
 
-      function setStatus(message, tone = '') {
+      function setStatus(message, tone = '', duration = 2000) {
         window.clearTimeout(statusTimer);
         status.textContent = message;
         status.dataset.tone = tone;
-        if (message) {
+        if (message && duration > 0) {
           statusTimer = window.setTimeout(() => {
             status.textContent = '';
             status.dataset.tone = '';
-          }, 2000);
+          }, duration);
         }
       }
 
@@ -118,13 +116,6 @@
         board.append(group);
       }
 
-      function appendLockedCover(board) {
-        board.append(svg('circle', { class: 'cover', cx: CENTER, cy: CENTER, r: RADIUS - 1 }));
-        const label = svg('text', { class: 'svg-label', x: CENTER, y: CENTER });
-        label.textContent = state.selection ? 'CAPTURE CIRCLE' : 'PATTERN LOCKED';
-        board.append(label);
-      }
-
       function appendSelection(board) {
         if (!state.selection) return;
         const group = svg('g', { 'clip-path': 'url(#' + board.id + '-clip)' });
@@ -149,10 +140,18 @@
 
       function renderBoard(board, side, animationDelay) {
         board.replaceChildren();
+        const fieldName = side === 0 ? 'Field one' : 'Field two';
         const title = svg('title');
-        title.textContent = side === 0
-          ? 'Field one. Compare it with field two to find the unmatched dot.'
-          : 'Field two. The same capture location works on either field.';
+        title.textContent = fieldName;
+        board.setAttribute('role', 'button');
+        board.setAttribute('tabindex', '0');
+        if (state.phase === 'search') {
+          board.setAttribute('aria-label', fieldName + '. Activate to submit a guess at the center, or tap a location.');
+        } else if (state.phase === 'won' || state.phase === 'lost') {
+          board.setAttribute('aria-label', fieldName + '. Activate to start the next round.');
+        } else {
+          board.setAttribute('aria-label', fieldName + '. Activate to start the game.');
+        }
         board.append(title);
         addStaticField(board);
 
@@ -163,13 +162,9 @@
             if (state.selection) appendSelection(board);
             appendAnswer(board);
           }
-        } else if (state.phase === 'select') {
-          appendLockedCover(board);
-          appendSweep(board, animationDelay);
-          appendSelection(board);
         } else {
           const label = svg('text', { class: 'svg-label', x: CENTER, y: CENTER });
-          label.textContent = 'READY';
+          label.textContent = 'TAP TO START';
           board.append(label);
         }
       }
@@ -181,27 +176,11 @@
       }
 
       function updateControls() {
-        const active = state.phase === 'search' || state.phase === 'select';
-        const finished = state.phase === 'won' || state.phase === 'lost';
         app.dataset.phase = state.phase;
         app.classList.toggle('is-searching', state.phase === 'search');
-        app.classList.toggle('is-selecting', state.phase === 'select');
-        levelPicker.hidden = active;
+        levelPicker.hidden = state.phase === 'search';
         streakDisplay.textContent = String(state.streak);
         precisionChip.textContent = 'Capture radius · ' + radiusPercent(state.roundRadius) + '%';
-
-        secondaryAction.hidden = state.phase !== 'select';
-        mainAction.disabled = state.phase === 'search' || (state.phase === 'select' && !state.selection);
-
-        if (state.phase === 'ready') {
-          mainAction.textContent = 'Start game';
-        } else if (state.phase === 'search') {
-          mainAction.textContent = 'Tap a field';
-        } else if (state.phase === 'select') {
-          mainAction.textContent = 'Submit guess';
-        } else if (finished) {
-          mainAction.textContent = 'New game';
-        }
       }
 
       function render() {
@@ -218,19 +197,12 @@
         state.roundRadius = radiusFor(state.level, state.streak);
         state.sweepStartedAt = performance.now();
         state.phase = 'search';
-        setStatus('Tap either field where you saw the unmatched dot.');
-        render();
-      }
-
-      function showDotsAgain() {
-        state.selection = null;
-        state.phase = 'search';
-        setStatus('Pattern back. Tap either field to place your guess.');
+        setStatus('Find the unmatched dot, then tap its location to submit your guess.');
         render();
       }
 
       function submitGuess() {
-        if (state.phase !== 'select' || !state.selection) return;
+        if (state.phase !== 'search' || !state.selection) return;
         state.attempts++;
         const distance = Math.hypot(
           state.selection.x - state.target.x,
@@ -239,22 +211,35 @@
         if (distance <= state.roundRadius) {
           state.phase = 'won';
           state.streak++;
-          setStatus('You found it! Streak ' + state.streak + '. The capture circle shrinks as your streak grows.', 'success');
+          setStatus('You found it! Streak ' + state.streak + '. Tap either circle for the next round.', 'success', 0);
         } else if (state.attempts >= MAX_TRIES) {
           state.phase = 'lost';
           state.streak = 0;
-          setStatus('Three misses. The unmatched dot is marked in both fields. Your streak starts over.', 'error');
+          setStatus('Three misses. The unmatched dot is marked. Tap either circle to play again.', 'error', 0);
         } else {
           const remaining = MAX_TRIES - state.attempts;
           state.selection = null;
           state.phase = 'search';
-          setStatus('Not quite — the dots are back. ' + remaining + (remaining === 1 ? ' try' : ' tries') + ' left.', 'error');
+          setStatus('Not quite — tap the dots again. ' + remaining + (remaining === 1 ? ' try' : ' tries') + ' left.', 'error');
         }
         render();
       }
 
+      function activateBoardAt(local) {
+        const distance = Math.hypot(local.x - CENTER, local.y - CENTER);
+        if (distance > RADIUS) return;
+
+        if (state.phase === 'ready' || state.phase === 'won' || state.phase === 'lost') {
+          startRound();
+          return;
+        }
+        if (state.phase !== 'search') return;
+
+        state.selection = { x: local.x, y: local.y };
+        submitGuess();
+      }
+
       function pickLocation(event, board) {
-        if (state.phase !== 'search' && state.phase !== 'select') return;
         event.preventDefault();
         const matrix = board.getScreenCTM();
         if (!matrix) return;
@@ -262,19 +247,16 @@
         point.x = event.clientX;
         point.y = event.clientY;
         const local = point.matrixTransform(matrix.inverse());
-        const distance = Math.hypot(local.x - CENTER, local.y - CENTER);
-        if (distance > RADIUS) {
-          setStatus('Tap inside either field to place your circle.');
-          return;
-        }
-        state.selection = { x: local.x, y: local.y };
-        state.phase = 'select';
-        render();
-        setStatus('Circle placed on both fields. Submit your guess or show the dots again.');
+        activateBoardAt(local);
       }
 
       boards.forEach((board) => {
         board.addEventListener('pointerdown', (event) => pickLocation(event, board));
+        board.addEventListener('keydown', (event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          activateBoardAt({ x: CENTER, y: CENTER });
+        });
       });
 
       document.querySelectorAll('[data-level]').forEach((button) => {
@@ -287,12 +269,6 @@
           precisionChip.textContent = 'Capture radius · ' + radiusPercent(state.roundRadius) + '%';
         });
       });
-
-      mainAction.addEventListener('click', () => {
-        if (state.phase === 'ready' || state.phase === 'won' || state.phase === 'lost') startRound();
-        else if (state.phase === 'select') submitGuess();
-      });
-      secondaryAction.addEventListener('click', showDotsAgain);
 
       function openHelp() {
         helpBackdrop.hidden = false;
@@ -311,6 +287,6 @@
         if (event.key === 'Escape' && !helpBackdrop.hidden) dismissHelp();
       });
 
-      setStatus(status.textContent);
+      setStatus(status.textContent, '', 0);
       render();
     })();

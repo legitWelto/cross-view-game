@@ -10,10 +10,10 @@ Open `index.html` in a browser. No build step, package install, or external libr
 - **Classic:** 360 dots and a medium capture circle
 - **Dense:** 760 dots and a small capture circle
 - A moving mask sweeps over both fields while you search.
-- Tap either field where you saw the unmatched dot. The pattern hides and a capture circle appears in the same place on both fields.
-- Press **Submit guess** to check your placement. A miss brings the dots back so you can look again; you get three attempts per round.
+- Tap either circle to start the round. Tap the location where you saw the unmatched dot to submit your guess immediately.
+- A miss brings the dots back for another try; you get three attempts per round. Tap either circle after a round to play again.
 - Correct answers build a streak. The capture circle shrinks with each success, down to a minimum size.
-- On phones, rotate to landscape. The circles scale to the browser’s visible area, including its bars; controls hide during the search and return after you place a guess.
+- On phones, rotate to landscape. The circles scale to the browser’s visible area, including its bars; the controls hide during the search.
 
 ## Project files
 
