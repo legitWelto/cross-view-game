@@ -308,11 +308,6 @@
         if (event.target === helpBackdrop) dismissHelp();
       });
       document.addEventListener('keydown', (event) => {
-        if (event.code === 'Space' && state.phase === 'select' && state.selection) {
-          event.preventDefault();
-          if (!event.repeat) submitGuess();
-          return;
-        }
         if (event.key === 'Escape' && !helpBackdrop.hidden) dismissHelp();
       });
 
